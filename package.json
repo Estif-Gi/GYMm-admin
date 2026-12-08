@@ -1,0 +1,14 @@
+{
+  "name": "gym-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '@gym/admin-web' dev",
+    "build": "bun run --filter '@gym/admin-web' build",
+    "typecheck": "bun run --filter '@gym/shared' typecheck && bun run --filter '@gym/admin-web' typecheck"
+  }
+}
