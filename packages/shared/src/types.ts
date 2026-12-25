@@ -44,10 +44,12 @@ export interface Gym {
   timezone?: string;
   currency?: string;
   openingHours?: OpeningHour[];
+  reminderLeadDays?: number;
   theme?: GymTheme;
 }
 
 export interface AdminGym extends Gym {
+  ownerPermissions?: Record<string, boolean>;
   active?: boolean;
   published?: boolean;
 }
@@ -110,6 +112,7 @@ export interface UpdateUserRequest {
 }
 
 export interface ProvisionGymRequest {
+  ownerPermissions?: Record<string, boolean>;
   name: string;
   slug: string;
   ownerUserId: string;
@@ -124,6 +127,7 @@ export interface ProvisionGymRequest {
 }
 
 export interface UpdateGymRequest {
+  ownerPermissions?: Record<string, boolean>;
   name?: string;
   slug?: string;
   description?: string;

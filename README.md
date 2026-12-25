@@ -34,7 +34,7 @@ Ensure the backend `ALLOWED_ORIGINS` includes the frontend origin (for example `
 
 The backend provides a one-time bootstrap script to create the initial `SUPER_ADMIN` account:
 
-1. In the backend directory, set `BOOTSTRAP_LOGIN` (email) and `BOOTSTRAP_PASSWORD` (16–128 characters) in `.env` or your shell environment.
+1. In the backend directory, set `BOOTSTRAP_LOGIN` (international phone number, e.g. `+254712345678`) and `BOOTSTRAP_PASSWORD` (16–128 characters) in `.env` or your shell environment.
 2. Run:
    ```bash
    bun run bootstrap

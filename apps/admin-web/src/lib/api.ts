@@ -58,7 +58,7 @@ export function useAuth() {
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
-  INVALID_CREDENTIALS: "Invalid email or password, or your account is inactive.",
+  INVALID_CREDENTIALS: "Invalid phone number with country code or password, or your account is inactive.",
   PLATFORM_ADMIN_REQUIRED: "Access denied. This console requires a Super Admin account.",
   AUTH_REQUIRED: "Authentication required. Please sign in.",
   SESSION_REVOKED: "Your session has been revoked. Please sign in again.",
@@ -71,7 +71,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: "User not found or is inactive.",
   GYM_NOT_FOUND: "Gym not found.",
   DUPLICATE_OR_DAILY_LIMIT:
-    "A record with this unique value (such as email or gym slug) already exists.",
+    "A record with this unique value (such as phone number or gym slug) already exists.",
   VALIDATION_ERROR: "Please check the highlighted fields and try again.",
   CSRF_HEADER_REQUIRED: "CSRF protection header missing.",
   ORIGIN_DENIED: "Request origin was denied by the API.",

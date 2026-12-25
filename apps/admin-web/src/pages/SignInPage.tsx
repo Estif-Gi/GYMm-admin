@@ -17,9 +17,9 @@ export function SignInPage() {
     e.preventDefault();
     setFormError(null);
 
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setFormError("Enter a valid email address.");
+    const trimmedEmail = email.trim().replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(trimmedEmail)) {
+      setFormError("Enter a valid phone number with country code, e.g. +254712345678.");
       return;
     }
     if (!password) {
@@ -108,16 +108,16 @@ export function SignInPage() {
                   htmlFor="login-email"
                   className="block text-sm font-medium text-zinc-700"
                 >
-                  Email address
+                  Phone number (with country code)
                 </label>
                 <input
                   id="login-email"
-                  type="email"
+                  type="tel"
                   autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
+                  placeholder="+254712345678"
                   className="mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-600 focus:outline-none"
                 />
               </div>

@@ -91,7 +91,7 @@ export function UsersPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter current page by name, email, role..."
+              placeholder="Filter current page by name, phone, role..."
               aria-label="Filter current page of users"
               className="w-full rounded-lg border border-zinc-200 bg-zinc-50/50 py-1.5 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-600 focus:bg-white focus:outline-none"
             />
@@ -280,7 +280,6 @@ function CreateUserDrawer({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [platformRole, setPlatformRole] = useState<PlatformRole>("USER");
-  const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -292,7 +291,6 @@ function CreateUserDrawer({
     setPassword("");
     setShowPassword(false);
     setPlatformRole("USER");
-    setPhone("");
     setBio("");
     setError(null);
   }, [open]);
@@ -305,8 +303,8 @@ function CreateUserDrawer({
       setError("Display name is required.");
       return;
     }
-    if (!login.trim() || !login.includes("@")) {
-      setError("Valid email address is required.");
+    if (!/^\+[1-9]\d{7,14}$/.test(login.replace(/[\s()-]/g, ""))) {
+      setError("Enter a phone number with country code, e.g. +254712345678.");
       return;
     }
     if (password.length < 12) {
@@ -318,10 +316,9 @@ function CreateUserDrawer({
     try {
       const payload: CreateUserRequest = {
         displayName: displayName.trim(),
-        login: login.trim().toLowerCase(),
+        login: login.trim().replace(/[\s()-]/g, ""),
         password,
         platformRole,
-        ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(bio.trim() ? { bio: bio.trim() } : {}),
       };
       const created = await apiClient.post<AdminUser>("/admin/users", payload);
@@ -366,15 +363,15 @@ function CreateUserDrawer({
 
         <div>
           <label htmlFor="cu-email" className="block text-xs font-medium text-zinc-700">
-            Email (login) *
+            Phone number (login) *
           </label>
           <input
             id="cu-email"
-            type="email"
+            type="tel"
             required
             value={login}
             onChange={(e) => setLogin(e.target.value)}
-            placeholder="alex@example.com"
+            placeholder="+254712345678"
             className="mt-1 block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
           />
         </div>
@@ -419,17 +416,7 @@ function CreateUserDrawer({
           </select>
         </div>
 
-        <div>
-          <label htmlFor="cu-phone" className="block text-xs font-medium text-zinc-700">
-            Phone
-          </label>
-          <input
-            id="cu-phone"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
-          />
-        </div>
+
 
         <div>
           <label htmlFor="cu-bio" className="block text-xs font-medium text-zinc-700">

@@ -18,7 +18,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Dialog } from "../components/ui/Dialog";
 import { Drawer } from "../components/ui/Drawer";
 import { PaginationBar } from "../components/ui/PaginationBar";
@@ -28,6 +28,8 @@ import { useCursorPage } from "../hooks/use-cursor-page";
 import { apiClient, formatApiError } from "../lib/api";
 import { DAY_NAMES, slugify } from "../lib/format";
 import { useUiStore } from "../stores/ui-store";
+
+const OWNER_CAPABILITIES = { settings: "Gym settings and branding", members: "Member management", staff: "Staff and assignments", attendance: "Attendance", payments: "Payments and destinations", resources: "Plans, sessions, catalog and workouts", media: "Image uploads and media", notifications: "Announcements", reports: "Reports" };
 
 const DEFAULT_THEME: GymTheme = {
   primary: "#16324F",
@@ -254,7 +256,7 @@ export function GymsPage() {
                             title={`Primary theme ${gym.theme?.primary ?? "#16324F"}`}
                           />
                           <div className="min-w-0">
-                            <p className="font-medium text-zinc-900">{gym.name}</p>
+                            <Link className="font-medium text-indigo-700 underline" to={`/gyms/${gym.id}`}>{gym.name}</Link>
                             <p className="font-mono text-xs text-zinc-500">
                               {gym.slug}
                             </p>
@@ -311,7 +313,7 @@ export function GymsPage() {
                 <li key={gym.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-medium text-zinc-900">{gym.name}</p>
+                      <Link className="font-medium text-indigo-700 underline" to={`/gyms/${gym.id}`}>{gym.name}</Link>
                       <p className="font-mono text-xs text-zinc-500">
                         {gym.slug}
                       </p>
@@ -433,6 +435,7 @@ function GymFormDrawer({
   const [currency, setCurrency] = useState("ETB");
   const [published, setPublished] = useState(false);
   const [active, setActive] = useState(true);
+  const [ownerPermissions, setOwnerPermissions] = useState<Record<string, boolean>>({});
   const [reminderLeadDays, setReminderLeadDays] = useState("7");
   const [ownerUserId, setOwnerUserId] = useState("");
   const [theme, setTheme] = useState<GymTheme>(DEFAULT_THEME);
@@ -462,7 +465,8 @@ function GymFormDrawer({
       setCurrency(gym.currency ?? "ETB");
       setPublished(Boolean(gym.published));
       setActive(gym.active !== false);
-      setReminderLeadDays("7");
+      setOwnerPermissions(gym.ownerPermissions ?? {});
+      setReminderLeadDays(String(gym.reminderLeadDays ?? 7));
       setTheme(gym.theme ?? DEFAULT_THEME);
       setOpeningHours(gym.openingHours ?? []);
     } else {
@@ -475,6 +479,7 @@ function GymFormDrawer({
       setCurrency("ETB");
       setPublished(false);
       setActive(true);
+      setOwnerPermissions({});
       setReminderLeadDays("7");
       setOwnerUserId(activeUsers[0]?.id ?? "");
       setTheme(DEFAULT_THEME);
@@ -484,15 +489,20 @@ function GymFormDrawer({
 
   const handleCreateInlineOwner = async () => {
     setError(null);
-    if (!newOwnerName.trim() || !newOwnerEmail.trim() || newOwnerPassword.length < 12) {
-      setError("New owner requires name, valid email, and a password of at least 12 characters.");
+    const normalizedPhone = newOwnerEmail.trim().replace(/[\s()-]/g, "");
+    if (
+      !newOwnerName.trim() ||
+      !/^\+[1-9]\d{7,14}$/.test(normalizedPhone) ||
+      newOwnerPassword.length < 12
+    ) {
+      setError("New owner requires name, valid phone number with country code, and a password of at least 12 characters.");
       return;
     }
     setCreatingOwner(true);
     try {
       const created = await apiClient.post<AdminUser>("/admin/users", {
         displayName: newOwnerName.trim(),
-        login: newOwnerEmail.trim().toLowerCase(),
+        login: normalizedPhone,
         password: newOwnerPassword,
         platformRole: "USER",
       });
@@ -540,6 +550,7 @@ function GymFormDrawer({
           return;
         }
         const payload: ProvisionGymRequest = {
+          ownerPermissions,
           name: trimmedName,
           slug: trimmedSlug,
           ownerUserId,
@@ -556,11 +567,12 @@ function GymFormDrawer({
         await onSaved(created.name, "create");
       } else if (gym) {
         const payload: UpdateGymRequest = {
+          ownerPermissions,
           name: trimmedName,
           slug: trimmedSlug,
           description: description.trim(),
           location: location.trim(),
-          timezone: timezone.trim(),
+          ...(timezone.trim() ? { timezone: timezone.trim() } : {}),
           published,
           active,
           reminderLeadDays: leadDays,
@@ -592,6 +604,13 @@ function GymFormDrawer({
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        <fieldset className="rounded-lg border border-zinc-200 p-4 space-y-2">
+          <legend className="font-semibold">Owner permissions</legend>
+          <p className="text-sm text-zinc-500">Choose which areas owners can access in this gym. Changes apply when you save.</p>
+          {Object.entries(OWNER_CAPABILITIES).map(([key,label]) => <label key={key} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={ownerPermissions[key] !== false} onChange={e => setOwnerPermissions(current => ({...current,[key]:e.target.checked}))}/>{label}
+          </label>)}
+        </fieldset>
         {error ? (
           <div
             role="alert"
@@ -669,10 +688,10 @@ function GymFormDrawer({
                   className="block w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm"
                 />
                 <input
-                  type="email"
+                  type="tel"
                   value={newOwnerEmail}
                   onChange={(e) => setNewOwnerEmail(e.target.value)}
-                  placeholder="owner@example.com"
+                  placeholder="+254712345678"
                   className="block w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm"
                 />
                 <input
@@ -988,16 +1007,21 @@ function AssignOwnerDialog({
       let userLabel = "";
 
       if (mode === "new") {
-        if (!displayName.trim() || !email.trim() || password.length < 12) {
+        const normalizedPhone = email.trim().replace(/[\s()-]/g, "");
+        if (
+          !displayName.trim() ||
+          !/^\+[1-9]\d{7,14}$/.test(normalizedPhone) ||
+          password.length < 12
+        ) {
           setError(
-            "Provide display name, valid email, and a password of at least 12 characters.",
+            "Provide display name, valid phone number with country code, and a password of at least 12 characters.",
           );
           setSubmitting(false);
           return;
         }
         const created = await apiClient.post<AdminUser>("/admin/users", {
           displayName: displayName.trim(),
-          login: email.trim().toLowerCase(),
+          login: normalizedPhone,
           password,
           platformRole: "USER",
         });
@@ -1040,6 +1064,7 @@ function AssignOwnerDialog({
       description="Grant or revoke OWNER role for an active platform user."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+
         {error ? (
           <div
             role="alert"
@@ -1105,14 +1130,14 @@ function AssignOwnerDialog({
             </div>
             <div>
               <label htmlFor="new-owner-email" className="block text-xs font-medium text-zinc-700">
-                Email *
+                Phone number *
               </label>
               <input
                 id="new-owner-email"
-                type="email"
+                type="tel"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="owner@example.com"
+                placeholder="+254712345678"
                 className="mt-1 block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
               />
             </div>

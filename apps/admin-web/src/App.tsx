@@ -1,3 +1,4 @@
+import { GymDetailPage } from "./pages/GymDetailPage";
 import { MotionConfig } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
@@ -39,6 +40,7 @@ function AdminGate() {
       <Route element={<AppShell />}>
         <Route path="/" element={<OverviewPage />} />
         <Route path="/gyms" element={<GymsPage />} />
+        <Route path="/gyms/:gymId" element={<GymDetailPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/audit" element={<AuditActivityPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
