@@ -49,6 +49,8 @@ export interface Gym {
 }
 
 export interface AdminGym extends Gym {
+  lastOwnerLoginAt?: string | null;
+  lastOwnerLoginName?: string | null;
   ownerPermissions?: Record<string, boolean>;
   active?: boolean;
   published?: boolean;

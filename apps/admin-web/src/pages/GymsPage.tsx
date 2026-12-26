@@ -257,6 +257,7 @@ export function GymsPage() {
                           />
                           <div className="min-w-0">
                             <Link className="font-medium text-indigo-700 underline" to={`/gyms/${gym.id}`}>{gym.name}</Link>
+                      <p className="mt-1 text-xs text-zinc-500" title="Latest account sign-in among current gym owners, across all gyms">Last owner login {gym.lastOwnerLoginAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone: gym.timezone }).format(new Date(gym.lastOwnerLoginAt)) + " - " + gym.lastOwnerLoginName : "No login recorded"}</p>
                             <p className="font-mono text-xs text-zinc-500">
                               {gym.slug}
                             </p>
@@ -314,6 +315,7 @@ export function GymsPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <Link className="font-medium text-indigo-700 underline" to={`/gyms/${gym.id}`}>{gym.name}</Link>
+                      <p className="mt-1 text-xs text-zinc-500" title="Latest account sign-in among current gym owners, across all gyms">Last owner login {gym.lastOwnerLoginAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone: gym.timezone }).format(new Date(gym.lastOwnerLoginAt)) + " - " + gym.lastOwnerLoginName : "No login recorded"}</p>
                       <p className="font-mono text-xs text-zinc-500">
                         {gym.slug}
                       </p>
